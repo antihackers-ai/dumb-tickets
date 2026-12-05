@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Order History')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/my/tickets">My Account</a><span>/</span><span>Order History</span></div><h1>Order History</h1><p th:text="${orders.size()} + ' orders'"></p></div></section>
+<main class="wrap account-layout">
+    <aside th:replace="fragments/layout :: accountNav(${section})"></aside>
+    <div class="panel">
+        <table class="data-table">
+            <tr><th>Order</th><th>Event</th><th>Date</th><th>Tickets</th><th>Total</th><th></th></tr>
+            <tr th:each="order : ${orders}">
+                <td><code th:text="${order.orderNumber}"></code></td>
+                <td><strong th:text="${order.first.event.title}"></strong><br><small class="muted" th:text="${order.first.event.venueName}"></small></td>
+                <td th:text="${order.first.event.longDateLabel}"></td>
+                <td th:text="${order.tickets.size()} + ' × ' + ${order.first.tier.name}"></td>
+                <td><strong th:text="'$' + ${#numbers.formatDecimal(order.total, 1, 'COMMA', 2, 'POINT')}"></strong></td>
+                <td><a class="section-link" th:href="@{/orders/{number}(number=${order.orderNumber})}">Details<svg><use href="/icons.svg#chevron"/></svg></a></td>
+            </tr>
+        </table>
+        <div class="empty-state" th:if="${orders.isEmpty()}"><h3>No orders yet</h3></div>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

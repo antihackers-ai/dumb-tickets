@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Help Center')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="banner banner-left">
+    <div class="tile-backdrop" th:insert="fragments/layout :: photo('/images/photos/help-center.jpg', 'Fan support')"></div>
+    <div class="wrap banner-copy">
+        <span class="eyebrow eyebrow-light">Fan Support</span>
+        <h1>How can we help?</h1>
+        <form class="help-search" onsubmit="return false"><svg class="icon"><use href="/icons.svg#search"/></svg><input placeholder="Search for answers: refunds, transfers, tickets"></form>
+    </div>
+</section>
+
+<main class="wrap">
+    <section class="section">
+        <div class="topic-grid">
+            <a class="topic-card" th:each="entry : ${topics}" th:href="@{/help/{slug}(slug=${entry.value[0].slug})}">
+                <svg class="icon"><use th:href="${entry.key == 'Buying Tickets' ? '/icons.svg#ticket' : (entry.key == 'Transfers' ? '/icons.svg#transfer' : (entry.key == 'Resale' ? '/icons.svg#tag' : (entry.key == 'Refunds' ? '/icons.svg#receipt' : (entry.key == 'My Account' ? '/icons.svg#user' : '/icons.svg#pin'))))}"/></svg>
+                <strong th:text="${entry.key}">Topic</strong>
+                <small th:text="${entry.value.size()} + ' articles'"></small>
+            </a>
+        </div>
+    </section>
+
+    <section class="section help-layout">
+        <div>
+            <div class="section-head"><div><h2>Popular Questions</h2></div></div>
+            <div class="faq">
+                <details th:each="article, status : ${popular}" th:attr="open=${status.index == 0 ? 'open' : null}">
+                    <summary th:text="${article.title}"></summary>
+                    <p th:text="${article.paragraphs[0]}"></p>
+                    <a class="section-link" th:href="@{/help/{slug}(slug=${article.slug})}">Read more<svg><use href="/icons.svg#chevron"/></svg></a>
+                </details>
+            </div>
+        </div>
+        <div>
+            <div class="section-head"><div><h2>All Topics</h2></div></div>
+            <div class="topic-lists">
+                <div th:each="entry : ${topics}">
+                    <h4 th:text="${entry.key}"></h4>
+                    <a th:each="article : ${entry.value}" th:href="@{/help/{slug}(slug=${article.slug})}" th:text="${article.title}"></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-strip">
+        <div><h3>Still need help?</h3><p class="muted">Fan Support is here seven days a week, 8 AM to 10 PM ET.</p></div>
+        <div class="contact-options">
+            <span class="contact-option"><svg class="icon"><use href="/icons.svg#help"/></svg>Chat with us</span>
+            <span class="contact-option"><svg class="icon"><use href="/icons.svg#phone"/></svg>Call (800) 555-0199</span>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

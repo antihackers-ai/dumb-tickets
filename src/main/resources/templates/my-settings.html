@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Account Settings')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/my/tickets">My Account</a><span>/</span><span>Settings</span></div><h1>Settings</h1><p>Profile, password and alerts.</p></div></section>
+<main class="wrap account-layout">
+    <aside th:replace="fragments/layout :: accountNav(${section})"></aside>
+    <div style="display:grid;gap:22px;align-content:start">
+        <div class="notice notice-success" th:if="${param.saved != null}"><svg class="icon"><use href="/icons.svg#check"/></svg><span>Your settings were saved.</span></div>
+        <form class="panel" method="post" action="/my/settings">
+            <div class="panel-head"><h2>Profile</h2></div>
+            <div class="panel-body form-grid">
+                <label class="field">Full name<input name="displayName" th:value="${currentUser.displayName}" required></label>
+                <label class="field">Email address<input name="email" type="email" th:value="${currentUser.email}" required></label>
+                <label class="field">New password<input name="newPassword" type="password" placeholder="Leave blank to keep current"></label>
+                <label class="field">Phone<input placeholder="(206) 555-0142"></label>
+                <div class="full"><button class="button button-blue" type="submit">Save Changes</button></div>
+            </div>
+        </form>
+        <div class="panel">
+            <div class="panel-head"><h2>Alerts</h2></div>
+            <div class="panel-body" style="display:grid;gap:14px">
+                <label class="checkbox"><input type="checkbox" checked><span><strong>Presales for artists I follow</strong><br><span class="muted">Codes and early access, the day they're announced.</span></span></label>
+                <label class="checkbox"><input type="checkbox" checked><span><strong>New dates near me</strong><br><span class="muted">Weekly roundup for your city.</span></span></label>
+                <label class="checkbox"><input type="checkbox"><span><strong>Price drops on resale</strong><br><span class="muted">When saved events get cheaper.</span></span></label>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Payment Methods</h2></div>
+            <div class="panel-body saved-card">
+                <span class="card-chip">CARD</span>
+                <div><strong>Card ending in 0002</strong><br><span class="muted">Expires 12/29</span></div>
+                <span class="status-pill">Default</span>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('My Tickets')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="page-head">
+    <div class="wrap account-bar">
+        <div>
+            <div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>My Account</span></div>
+            <h1>My Tickets</h1>
+            <p th:text="${currentUser.displayName} + ' · ' + ${ticketCount} + ' upcoming ' + (${ticketCount} == 1 ? 'ticket' : 'tickets')">Pat</p>
+        </div>
+        <a class="button button-outline" href="/discover">Find More Events</a>
+    </div>
+</section>
+
+<main class="wrap account-layout">
+    <aside th:replace="fragments/layout :: accountNav(${section})"></aside>
+    <div class="tickets-layout">
+    <div class="notice notice-success" th:if="${param.transferred != null}">
+        <svg class="icon"><use href="/icons.svg#transfer"/></svg>
+        <span th:text="'Ticket ' + ${param.transferred[0]} + ' was sent.'">Sent</span>
+    </div>
+    <div class="notice notice-success" th:if="${param.welcome != null}">
+        <svg class="icon"><use href="/icons.svg#check"/></svg><span>Welcome to DumbTickets. Your account is ready.</span>
+    </div>
+
+    <div class="empty-state" th:if="${ticketsByEvent.isEmpty()}">
+        <h3>No upcoming tickets</h3>
+        <p>When you buy tickets, they'll show up here with a QR code for the door.</p>
+    </div>
+
+    <section class="ticket-group" th:each="entry : ${ticketsByEvent}" th:with="event=${entry.key}">
+        <div class="ticket-group-head">
+            <a th:href="@{/events/{slug}(slug=${event.slug})}" th:insert="fragments/layout :: photo(${event.photo}, ${event.performer})"></a>
+            <div>
+                <span class="eyebrow" th:text="${event.weekdayLabel} + ' · ' + ${event.monthLabel} + ' ' + ${event.dayLabel} + ' · ' + ${event.timeLabel}">FRI</span>
+                <h2 th:text="${event.title}">Event</h2>
+                <p th:text="${event.venueName} + ', ' + ${event.locationLabel} + ' · Order ' + ${entry.value[0].orderNumber}">Venue</p>
+            </div>
+            <span class="status-pill" th:text="${entry.value.size()} + (${entry.value.size()} == 1 ? ' ticket' : ' tickets')">2 tickets</span>
+        </div>
+        <div class="ticket-strip">
+            <article class="mobile-ticket" th:each="ticket : ${entry.value}">
+                <div class="mobile-ticket-main">
+                    <span class="tier-label" th:text="${ticket.tier.name}">Lower Bowl</span>
+                    <div class="seat-grid">
+                        <div><small>SECTION</small><strong th:text="${ticket.section}">104</strong></div>
+                        <div><small>ROW</small><strong th:text="${ticket.seatRow}">A</strong></div>
+                        <div><small>SEAT</small><strong th:text="${ticket.seatNumber}">1</strong></div>
+                    </div>
+                    <div class="mobile-ticket-meta" th:text="${ticket.holderName}">Pat Fanning</div>
+                    <div class="mobile-ticket-meta">Ticket <code th:text="${ticket.code}">DT100001</code></div>
+                </div>
+                <div class="mobile-ticket-qr">
+                    <img th:src="@{/tickets/qr/{code}.svg(code=${ticket.code})}" th:alt="'QR code for ticket ' + ${ticket.code}">
+                    <a th:href="@{/tickets/{id}/transfer(id=${ticket.id})}"><svg><use href="/icons.svg#transfer"/></svg>Transfer</a>
+                </div>
+            </article>
+        </div>
+    </section>
+    </div>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

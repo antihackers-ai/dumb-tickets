@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head(${selectedCategory != null ? selectedCategory.singular + ' Tickets' : 'Discover Events'})"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(true)"></th:block>
+
+<section class="page-head">
+    <div class="wrap">
+        <div class="breadcrumbs"><a href="/">Home</a><span>/</span><span th:text="${selectedCategory != null ? selectedCategory.label : 'All Events'}">All Events</span></div>
+        <h1 th:if="${query.isEmpty()}" th:text="${selectedCategory != null ? selectedCategory.singular + ' Tickets' : 'All Events'}">All Events</h1>
+        <h1 th:unless="${query.isEmpty()}" th:text="'Results for “' + ${query} + '”'">Results</h1>
+        <p th:text="${selectedCity.isEmpty() ? 'Live events across the country, sorted by date.' : 'Live events in ' + selectedCity + ', sorted by date.'}">Live events</p>
+    </div>
+</section>
+
+<main class="wrap discover-layout">
+    <aside class="filters">
+        <div>
+            <h4>Category</h4>
+            <div class="filter-list">
+                <a th:href="@{/discover(city=${selectedCity}, when=${selectedWhen}, query=${query})}" th:classappend="${selectedCategory == null} ? 'active'">All Events</a>
+                <a th:each="category : ${categories}" th:href="@{/discover(category=${category.slug}, city=${selectedCity}, when=${selectedWhen}, query=${query})}"
+                   th:classappend="${selectedCategory == category} ? 'active'">
+                    <span th:text="${category.label}">Concerts</span><svg class="icon" style="width:16px;height:16px"><use th:href="'/icons.svg#' + ${category.slug}"/></svg>
+                </a>
+            </div>
+        </div>
+        <form method="get" action="/discover">
+            <input type="hidden" name="category" th:if="${selectedCategory != null}" th:value="${selectedCategory.slug}">
+            <input type="hidden" name="query" th:value="${query}">
+            <h4>City</h4>
+            <select name="city" onchange="this.form.submit()">
+                <option value="">All cities</option>
+                <option th:each="cityOption : ${cities}" th:value="${cityOption}" th:text="${cityOption}" th:selected="${cityOption == selectedCity}"></option>
+            </select>
+            <h4 style="margin-top:22px">Date</h4>
+            <select name="when" onchange="this.form.submit()">
+                <option value="">All dates</option>
+                <option value="week" th:selected="${selectedWhen == 'week'}">This week</option>
+                <option value="month" th:selected="${selectedWhen == 'month'}">Next 30 days</option>
+            </select>
+        </form>
+        <div class="notice notice-info"><svg class="icon"><use href="/icons.svg#shield"/></svg><span>All prices include fees.</span></div>
+    </aside>
+
+    <section>
+        <div class="artist-matches" th:unless="${matchingArtists.isEmpty()}">
+            <th:block th:each="artist : ${matchingArtists}"><a th:replace="fragments/layout :: artistCard(${artist})"></a></th:block>
+        </div>
+        <div class="results-bar">
+            <span><strong th:text="${results.size()}">12</strong> events</span>
+            <span>Sort: Date</span>
+        </div>
+        <div class="event-list" th:unless="${results.isEmpty()}">
+            <th:block th:each="event : ${results}"><div th:replace="fragments/layout :: eventRow(${event})"></div></th:block>
+        </div>
+        <div class="empty-state" th:if="${results.isEmpty()}">
+            <h3>No events match that search</h3>
+            <p>Try a different city or date, or <a href="/discover" style="color:var(--blue);font-weight:700">browse everything</a>.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

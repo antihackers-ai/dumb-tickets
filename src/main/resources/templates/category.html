@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head(${category.singular} + ' Tickets')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="banner">
+    <div class="tile-backdrop" th:insert="fragments/layout :: photo('/images/photos/category-' + ${category.slug} + '.jpg', ${category.label})"></div>
+    <div class="wrap banner-copy">
+        <div class="breadcrumbs"><a href="/">Home</a><span>/</span><span th:text="${category.label}">Concerts</span></div>
+        <h1 th:text="${category.singular} + ' Tickets'">Concert Tickets</h1>
+        <p th:text="${events.size()} + ' events on sale across ' + ${categoryCities.size()} + ' cities.'">12 events</p>
+        <div class="genre-chips">
+            <a class="chip chip-dark" th:href="@{/category/{slug}(slug=${category.slug})}" th:classappend="${selectedGenre.isEmpty()} ? 'active'">All</a>
+            <a class="chip chip-dark" th:each="genre : ${genres}" th:href="@{/category/{slug}(slug=${category.slug}, genre=${genre})}" th:text="${genre}" th:classappend="${genre == selectedGenre} ? 'active'">Rock</a>
+        </div>
+    </div>
+</section>
+
+<main class="wrap">
+    <section class="section" th:if="${selectedGenre.isEmpty()}">
+        <div class="section-head"><div><h2 th:text="'Top ' + ${category.label}">Top Concerts</h2><p>The biggest dates on sale right now.</p></div></div>
+        <div class="card-grid">
+            <th:block th:each="event : ${featured}"><a th:replace="fragments/layout :: eventCard(${event})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2 th:text="${category == T(tickets.dumb.model.Category).SPORTS ? 'Teams' : (category == T(tickets.dumb.model.Category).THEATER ? 'Shows' : 'Artists')}">Artists</h2><p>Follow for presale alerts.</p></div>
+        </div>
+        <div class="artist-rail">
+            <th:block th:each="artist : ${artists}"><a th:replace="fragments/layout :: artistCard(${artist})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2 th:text="${selectedGenre.isEmpty() ? 'All Dates' : selectedGenre + ' Dates'}">All Dates</h2><p>Sorted by date. Prices include fees.</p></div>
+            <form method="get" class="inline-filter">
+                <input type="hidden" name="genre" th:value="${selectedGenre}">
+                <select name="city" onchange="this.form.submit()">
+                    <option value="">All cities</option>
+                    <option th:each="cityName : ${categoryCities}" th:value="${T(tickets.dumb.model.City).slugFor(cityName)}" th:text="${cityName}" th:selected="${T(tickets.dumb.model.City).slugFor(cityName) == selectedCity}"></option>
+                </select>
+            </form>
+        </div>
+        <div class="event-list">
+            <th:block th:each="event : ${events}"><div th:replace="fragments/layout :: eventRow(${event})"></div></th:block>
+        </div>
+        <div class="empty-state" th:if="${events.isEmpty()}"><h3>No dates match</h3><p>Try another city or genre.</p></div>
+    </section>
+
+    <section class="section">
+        <div class="section-head"><div><h2>Where to See Them</h2><p th:text="'Venues hosting ' + ${#strings.toLowerCase(category.label)} + ' this season.'"></p></div><a class="section-link" href="/venues">All venues<svg><use href="/icons.svg#chevron"/></svg></a></div>
+        <div class="card-grid">
+            <th:block th:each="venue : ${venues}"><a th:replace="fragments/layout :: venueCard(${venue})"></a></th:block>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

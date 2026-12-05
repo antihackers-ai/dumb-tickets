@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Ticket ' + ${ticket.code})"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<main class="wrap">
+    <div class="verify-card">
+        <div class="verify-status"><svg class="icon"><use href="/icons.svg#check"/></svg>Valid ticket</div>
+        <div class="verify-body">
+            <div class="verify-row"><span>Ticket</span><strong th:text="${ticket.code}"></strong></div>
+            <div class="verify-row"><span>Event</span><strong th:text="${ticket.event.title}"></strong></div>
+            <div class="verify-row"><span>Date</span><strong th:text="${ticket.event.longDateLabel} + ' · ' + ${ticket.event.timeLabel}"></strong></div>
+            <div class="verify-row"><span>Venue</span><strong th:text="${ticket.event.venueName}"></strong></div>
+            <div class="verify-row"><span>Seat</span><strong th:text="${ticket.seatLabel}"></strong></div>
+            <div class="verify-row"><span>Holder</span><strong th:text="${ticket.holderName}"></strong></div>
+            <div class="verify-row"><span>Order</span><strong th:text="${ticket.orderNumber}"></strong></div>
+            <p class="muted" style="font-size:13px">Door staff: scan the QR code on the fan's phone to admit.</p>
+        </div>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

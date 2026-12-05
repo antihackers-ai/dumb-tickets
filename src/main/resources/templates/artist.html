@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head(${artist.name} + ' Tickets and Tour Dates')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="artist-hero">
+    <div class="tile-backdrop" th:insert="fragments/layout :: photo(${coverPhoto}, ${artist.name})"></div>
+    <div class="wrap artist-hero-inner">
+        <span class="avatar avatar-hero"><img th:src="${artist.photo}" th:alt="${artist.name}" onerror="this.remove()"></span>
+        <div>
+            <div class="breadcrumbs"><a href="/">Home</a><span>/</span><a th:href="@{/category/{slug}(slug=${artist.category.slug})}" th:text="${artist.category.label}"></a><span>/</span><span th:text="${artist.name}"></span></div>
+            <span class="event-genre" th:text="${artist.kindLabel} + ' · ' + ${artist.genre}">Artist</span>
+            <h1 th:text="${artist.name}">Artist</h1>
+            <div class="artist-stats">
+                <span><strong th:text="${artist.followersLabel}">1,000</strong> followers</span>
+                <span><strong th:text="${dates.size()}">3</strong> upcoming dates</span>
+                <span th:text="'From ' + ${artist.hometown}">Seattle</span>
+            </div>
+            <div class="hero-actions">
+                <a class="button button-blue" href="#dates">See Tickets</a>
+                <button class="button button-glass" type="button"><svg class="icon"><use href="/icons.svg#heart"/></svg>Follow</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="wrap artist-layout">
+    <div>
+        <section class="section" id="dates">
+            <div class="section-head"><div><h2>Upcoming Dates</h2><p>Prices include fees.</p></div></div>
+            <div class="event-list">
+                <th:block th:each="event : ${dates}"><div th:replace="fragments/layout :: eventRow(${event})"></div></th:block>
+            </div>
+            <div class="empty-state" th:if="${dates.isEmpty()}"><h3>No upcoming dates</h3><p>Follow to hear about new dates first.</p></div>
+        </section>
+        <section class="section">
+            <div class="section-head"><div><h2 th:text="'About ' + ${artist.name}">About</h2></div></div>
+            <p class="lead" th:text="${artist.biography}">Bio</p>
+        </section>
+    </div>
+    <aside class="side-stack">
+        <div class="panel">
+            <div class="panel-head"><h2>Presale Alerts</h2></div>
+            <div class="panel-body" style="display:grid;gap:12px">
+                <p class="muted" style="font-size:14px" th:text="'Get an email when ' + ${artist.name} + ' adds a date near you.'"></p>
+                <input class="text-input" type="email" placeholder="Email address">
+                <button class="button button-blue button-block" type="button">Notify Me</button>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Fans Also Follow</h2></div>
+            <div class="panel-body similar-list">
+                <a th:each="other : ${similar}" th:href="@{/artists/{slug}(slug=${other.slug})}">
+                    <span class="avatar"><img th:src="${other.photo}" alt="" onerror="this.remove()"></span>
+                    <span><strong th:text="${other.name}"></strong><small th:text="${other.followersLabel} + ' followers'"></small></span>
+                </a>
+            </div>
+        </div>
+    </aside>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Events in ' + ${city.name})"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="banner banner-tall">
+    <div class="tile-backdrop" th:insert="fragments/layout :: photo(${city.photo}, ${city.name})"></div>
+    <div class="wrap banner-copy">
+        <div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/cities">Cities</a><span>/</span><span th:text="${city.name}"></span></div>
+        <h1 th:text="'Events in ' + ${city.name}">Events in Seattle</h1>
+        <p th:text="${city.tagline}"></p>
+        <div class="genre-chips">
+            <a class="chip chip-dark" th:href="@{/cities/{slug}(slug=${city.slug})}" th:classappend="${selectedCategory == null} ? 'active'" th:text="'All (' + ${eventCount} + ')'">All</a>
+            <a class="chip chip-dark" th:each="category : ${categories}" th:href="@{/cities/{slug}(slug=${city.slug}, category=${category.slug})}" th:text="${category.label}" th:classappend="${selectedCategory == category} ? 'active'">Concerts</a>
+        </div>
+    </div>
+</section>
+
+<main class="wrap">
+    <section class="section">
+        <div class="section-head"><div><h2 th:text="${selectedCategory == null ? 'Upcoming in ' + city.name : selectedCategory.label + ' in ' + city.name}">Upcoming</h2><p th:text="${events.size()} + ' events, sorted by date.'"></p></div></div>
+        <div class="event-list">
+            <th:block th:each="event : ${events}"><div th:replace="fragments/layout :: eventRow(${event})"></div></th:block>
+        </div>
+        <div class="empty-state" th:if="${events.isEmpty()}"><h3>Nothing here yet</h3><p>New dates are announced every week. <a href="/discover" style="color:var(--blue);font-weight:700">Browse all events</a>.</p></div>
+    </section>
+
+    <section class="section" th:unless="${venues.isEmpty()}">
+        <div class="section-head"><div><h2 th:text="'Venues in ' + ${city.name}">Venues</h2></div></div>
+        <div class="card-grid">
+            <th:block th:each="venue : ${venues}"><a th:replace="fragments/layout :: venueCard(${venue})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head"><div><h2>Other Cities</h2></div><a class="section-link" href="/cities">All cities<svg><use href="/icons.svg#chevron"/></svg></a></div>
+        <div class="city-grid city-grid-five">
+            <a class="city-tile" th:each="other : ${otherCities}" th:href="@{/cities/{slug}(slug=${other.slug})}">
+                <div class="tile-backdrop" th:insert="fragments/layout :: photo(${other.photo}, ${other.name})"></div>
+                <div class="city-tile-copy"><strong th:text="${other.name}">Seattle</strong><small th:text="${other.region}"></small></div>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

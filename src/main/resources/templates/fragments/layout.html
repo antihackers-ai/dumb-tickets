@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | DumbTickets'">DumbTickets</title>
+    <meta name="description" content="DumbTickets is a sample ticketing site by Antihackers, with security mistakes left in on purpose.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<th:block th:fragment="header(showSearch)">
+    <div class="sample-banner">
+        <strong>SAMPLE</strong> DumbTickets isn't a real ticket seller. It's an Antihackers demo with security mistakes
+        left in on purpose. Don't enter real details.
+    </div>
+    <header class="site-header">
+        <div class="wrap header-top">
+            <a href="/" class="wordmark" aria-label="DumbTickets home">
+                <span class="wordmark-mark"><svg><use href="/icons.svg#ticket"/></svg></span>
+                <div><span>dumb</span>tickets</div>
+            </a>
+            <div class="header-actions">
+                <a href="/venues" class="header-utility">Venues</a>
+                <a href="/sell" class="header-utility">Sell</a>
+                <a href="/gift-cards" class="header-utility">Gift Cards</a>
+                <a href="/help" class="header-utility">Help</a>
+                <a th:if="${currentUser != null and currentUser.isAdmin}" href="/admin" class="header-utility">Box Office</a>
+                <a href="/my/tickets" class="header-utility"><svg class="icon"><use href="/icons.svg#ticket"/></svg>My Tickets</a>
+                <a th:if="${currentUser == null}" href="/login" class="header-signin"><svg class="icon"><use href="/icons.svg#user"/></svg>Sign In/Register</a>
+                <a th:if="${currentUser != null}" href="/my/settings" class="account-chip header-signin"><span class="initials" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">P</span><span th:text="${currentUser.firstName}">Pat</span></a>
+            </div>
+        </div>
+        <div class="nav-row">
+        <div class="wrap">
+            <nav class="main-nav">
+                <div class="nav-item" th:each="entry : ${megaMenu}" th:with="category=${entry.key}">
+                    <a th:href="@{/category/{slug}(slug=${category.slug})}" th:classappend="${#strings.startsWith(currentPath, '/category/' + category.slug)} ? 'active'"><span th:text="${category.label}">Concerts</span><svg class="chevron-down"><use href="/icons.svg#chevron"/></svg></a>
+                    <div class="mega">
+                        <div class="wrap mega-inner">
+                            <div class="mega-column">
+                                <h5>Genres</h5>
+                                <a th:each="genre : ${entry.value.genres}" th:href="@{/category/{slug}(slug=${category.slug}, genre=${genre})}" th:text="${genre}">Rock</a>
+                                <a class="mega-all" th:href="@{/category/{slug}(slug=${category.slug})}" th:text="'All ' + ${category.label}">All</a>
+                            </div>
+                            <div class="mega-column mega-artists">
+                                <h5 th:text="${category == T(tickets.dumb.model.Category).SPORTS ? 'Popular Teams' : (category == T(tickets.dumb.model.Category).THEATER ? 'Popular Shows' : 'Top Artists')}">Top Artists</h5>
+                                <a th:each="artist : ${entry.value.artists}" th:href="@{/artists/{slug}(slug=${artist.slug})}" class="mega-artist">
+                                    <span class="avatar"><img th:src="${artist.photo}" alt="" onerror="this.remove()"></span>
+                                    <span><strong th:text="${artist.name}">Artist</strong><small th:text="${artist.genre}">Rock</small></span>
+                                </a>
+                            </div>
+                            <div class="mega-column">
+                                <h5>Cities</h5>
+                                <a th:each="city : ${allCities}" th:href="@{/cities/{slug}(slug=${city.slug})}" th:text="${city.name}">Seattle</a>
+                            </div>
+                            <a class="mega-promo" th:href="@{/category/{slug}(slug=${category.slug})}">
+                                <div class="photo"><img th:src="'/images/photos/category-' + ${category.slug} + '.jpg'" alt="" onerror="this.remove()"></div>
+                                <span><small>Browse</small><strong th:text="${category.label} + ' this week'">Concerts</strong></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <a href="/cities" th:classappend="${#strings.startsWith(currentPath, '/cities')} ? 'active'"><span>Cities</span><svg class="chevron-down"><use href="/icons.svg#chevron"/></svg></a>
+                    <div class="mega">
+                        <div class="wrap mega-cities">
+                            <a th:each="city : ${allCities}" th:href="@{/cities/{slug}(slug=${city.slug})}" class="mega-city">
+                                <div class="photo"><img th:src="${city.photo}" alt="" onerror="this.remove()"></div>
+                                <strong th:text="${city.name}">Seattle</strong>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        </div>
+        <div class="wrap header-search-band" th:if="${showSearch}">
+            <form class="search-bar" action="/discover" method="get">
+                <div class="search-field">
+                    <svg class="icon"><use href="/icons.svg#pin"/></svg>
+                    <label><small>Location</small>
+                        <select name="city">
+                            <option value="">All cities</option>
+                            <option th:each="city : ${allCities}" th:value="${city.name}" th:text="${city.name}"
+                                    th:selected="${param.city != null and param.city[0] == city.name}">Seattle</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="search-field">
+                    <svg class="icon"><use href="/icons.svg#calendar"/></svg>
+                    <label><small>Dates</small>
+                        <select name="when">
+                            <option value="">All dates</option>
+                            <option value="week" th:selected="${param.when != null and param.when[0] == 'week'}">This week</option>
+                            <option value="month" th:selected="${param.when != null and param.when[0] == 'month'}">Next 30 days</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="search-field">
+                    <svg class="icon"><use href="/icons.svg#search"/></svg>
+                    <label><small>Search</small>
+                        <input name="query" th:value="${param.query != null ? param.query[0] : ''}" placeholder="Artist, team, event or venue">
+                    </label>
+                </div>
+                <button class="search-submit" type="submit">Search</button>
+            </form>
+        </div>
+    </header>
+</th:block>
+
+<a th:fragment="artistCard(artist)" class="artist-card" th:href="@{/artists/{slug}(slug=${artist.slug})}">
+    <span class="avatar avatar-large"><img th:src="${artist.photo}" th:alt="${artist.name}" loading="lazy" onerror="this.remove()"></span>
+    <strong th:text="${artist.name}">Artist</strong>
+    <small th:text="${artist.genre}">Rock</small>
+</a>
+
+<a th:fragment="venueCard(venue)" class="venue-tile" th:href="@{/venues/{slug}(slug=${venue.slug})}">
+    <div class="photo"><img th:src="${venue.photo}" th:alt="${venue.name}" loading="lazy" onerror="this.remove()"></div>
+    <div class="venue-tile-body">
+        <strong th:text="${venue.name}">Venue</strong>
+        <small th:text="${venue.kind} + ' · ' + ${venue.city} + ', ' + ${venue.region}">Arena</small>
+    </div>
+</a>
+
+<aside th:fragment="accountNav(section)" class="account-nav">
+    <div class="account-card">
+        <span class="initials initials-large" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">P</span>
+        <div><strong th:text="${currentUser.displayName}">Pat</strong><small th:text="${currentUser.email}">email</small></div>
+    </div>
+    <nav>
+        <a href="/my/tickets" th:classappend="${section == 'tickets'} ? 'active'"><svg class="icon"><use href="/icons.svg#ticket"/></svg>My Tickets</a>
+        <a href="/my/orders" th:classappend="${section == 'orders'} ? 'active'"><svg class="icon"><use href="/icons.svg#receipt"/></svg>Order History</a>
+        <a href="/my/transfers" th:classappend="${section == 'transfers'} ? 'active'"><svg class="icon"><use href="/icons.svg#transfer"/></svg>Transfers</a>
+        <a href="/my/listings" th:classappend="${section == 'listings'} ? 'active'"><svg class="icon"><use href="/icons.svg#tag"/></svg>Resale Listings</a>
+        <a href="/my/settings" th:classappend="${section == 'settings'} ? 'active'"><svg class="icon"><use href="/icons.svg#settings"/></svg>Settings</a>
+    </nav>
+    <form method="post" action="/logout"><button type="submit" class="button button-outline button-block button-small">Sign Out</button></form>
+</aside>
+
+<div th:fragment="photo(source, alternative)" class="photo">
+    <img th:src="${source}" th:alt="${alternative}" loading="lazy" onerror="this.remove()">
+</div>
+
+<div th:fragment="dateBadge(event)" class="date-badge">
+    <small class="month" th:text="${event.monthLabel}">DEC</small>
+    <strong th:text="${event.dayLabel}">12</strong>
+    <small th:text="${event.weekdayLabel}">FRI</small>
+</div>
+
+<a th:fragment="eventCard(event)" class="event-card" th:href="@{/events/{slug}(slug=${event.slug})}">
+    <div class="photo">
+        <span th:if="${event.badge != null}" class="badge" th:classappend="${event.badge == 'Selling fast' or event.badge == 'Low tickets'} ? 'badge-hot'" th:text="${event.badge}">Selling fast</span>
+        <img th:src="${event.photo}" th:alt="${event.performer}" loading="lazy" onerror="this.remove()">
+    </div>
+    <div class="event-card-body">
+        <div class="event-card-date" th:text="${event.weekdayLabel} + ' · ' + ${event.monthLabel} + ' ' + ${event.dayLabel} + ' · ' + ${event.timeLabel}">FRI · DEC 12</div>
+        <h3 th:text="${event.title}">Event</h3>
+        <div class="event-card-venue" th:text="${event.venueName} + ', ' + ${event.locationLabel}">Venue</div>
+        <div class="event-card-price" th:text="'From $' + ${#numbers.formatDecimal(event.lowestPrice, 1, 0)}">From $45</div>
+    </div>
+</a>
+
+<div th:fragment="eventRow(event)" class="event-row">
+    <div th:replace="fragments/layout :: dateBadge(${event})"></div>
+    <a th:href="@{/events/{slug}(slug=${event.slug})}" th:insert="fragments/layout :: photo(${event.photo}, ${event.performer})"></a>
+    <div>
+        <div class="event-row-time" th:text="${event.timeLabel} + ' · ' + ${event.genre}">8:00 PM</div>
+        <h3><a th:href="@{/events/{slug}(slug=${event.slug})}" th:text="${event.title}">Event</a>
+            <span class="tag-low" th:if="${event.badge == 'Low tickets' or event.badge == 'Selling fast'}" th:text="${event.badge}"></span></h3>
+        <div class="event-row-venue" th:text="${event.venueName} + ' · ' + ${event.locationLabel}">Venue</div>
+    </div>
+    <div class="event-row-actions">
+        <div class="event-row-price">From<strong th:text="'$' + ${#numbers.formatDecimal(event.lowestPrice, 1, 0)}">$45</strong></div>
+        <a class="button button-blue button-small" th:href="@{/events/{slug}(slug=${event.slug})}">Find Tickets</a>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="wrap footer-main">
+        <div class="footer-brand">
+            <a href="/" class="wordmark" style="color:#fff">
+                <span class="wordmark-mark"><svg><use href="/icons.svg#ticket"/></svg></span>
+                <div><span>dumb</span>tickets</div>
+            </a>
+            <h4>Stay in the Loop</h4>
+            <div class="socials">
+                <span class="social">IG</span><span class="social">X</span><span class="social">TT</span><span class="social">YT</span><span class="social">FB</span>
+            </div>
+            <h4>Get the App</h4>
+            <div class="app-badges">
+                <span class="app-badge"><svg class="icon"><use href="/icons.svg#phone"/></svg><span><small>Download on the</small>App Store</span></span>
+                <span class="app-badge"><svg class="icon"><use href="/icons.svg#phone"/></svg><span><small>Get it on</small>Google Play</span></span>
+            </div>
+            <form class="footer-signup" onsubmit="return false">
+                <input type="email" placeholder="Email for presale alerts" aria-label="Email address">
+                <button class="button button-blue button-small" type="submit">Sign Up</button>
+            </form>
+        </div>
+        <div>
+            <h4>Helpful Links</h4>
+            <ul><li><a href="/help">Help Center</a></li><li><a href="/help/where-are-my-tickets">Where Are My Tickets?</a></li><li><a href="/my/tickets">My Account</a></li><li><a href="/help/refund-policy">Refunds and Exchanges</a></li><li><a href="/help/event-canceled">Canceled Events</a></li><li><a href="/help/fees-explained">Fees Explained</a></li><li><a href="/help/accessible-seating">Accessibility</a></li><li><a href="/help/bag-policy">Venue Policies</a></li></ul>
+        </div>
+        <div>
+            <h4>Our Network</h4>
+            <ul><li><a href="/sell">Verified Resale</a></li><li><a href="/gift-cards">Gift Cards</a></li><li><a href="/venues">Venues</a></li><li><a href="/cities">Cities</a></li><li><a href="/discover">All Events</a></li><li><a href="/discover?when=week">This Weekend</a></li><li><a href="/help">Group Sales</a></li><li><a href="/help">Season Tickets</a></li></ul>
+        </div>
+        <div>
+            <h4>About Us</h4>
+            <ul><li><a href="/help">Who We Are</a></li><li><a href="/help">Fan Guarantee</a></li><li><a href="/help">Careers</a></li><li><a href="/help">Press Room</a></li><li><a href="/help">Promoter Tools</a></li><li><a href="/help">Venue Partners</a></li><li><a href="/help">Investor Relations</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul>
+        </div>
+        <div>
+            <h4>Friends &amp; Partners</h4>
+            <ul><li><a href="/help">DumbPay</a></li><li><a href="/help">DumbPizza</a></li><li><a href="/help">DumbBeauty</a></li><li><a href="/help">DumbDate</a></li><li><a href="/help">DumbCoffee</a></li><li><a href="/help">DumbStay Hotels</a></li></ul>
+        </div>
+        <div>
+            <h4>Browse</h4>
+            <ul><li th:each="category : ${categories}"><a th:href="@{/category/{slug}(slug=${category.slug})}" th:text="${category.label}">Concerts</a></li><li th:each="city : ${allCities}" th:if="${cityStat.index < 4}"><a th:href="@{/cities/{slug}(slug=${city.slug})}" th:text="${city.name} + ' Events'">Seattle</a></li></ul>
+        </div>
+    </div>
+    <div class="footer-legal">
+        <div class="wrap">
+            <div>
+                <p>Using DumbTickets means you accept our <a href="/help">Terms of Use</a>. Ticket sales are subject to the <a href="/help">Purchase Policy</a>.</p>
+                <p>© 2026 DumbTickets. A sample site by Antihackers. Every event, artist, venue and ticket here is made up.</p>
+            </div>
+            <div class="legal-right">
+                <span class="legal-links"><a href="/help">Privacy Policy</a><a href="/help">Cookie Choices</a><a href="/help">Do Not Sell My Info</a><a href="/help">Manage My Info</a></span>
+                <span class="country"><svg class="icon"><use href="/icons.svg#globe"/></svg>United States (US) · $ USD</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

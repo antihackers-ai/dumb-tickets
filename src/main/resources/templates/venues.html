@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Venues')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(true)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Venues</span></div><h1>Venues</h1><p>Arenas, stadiums, theaters and clubs. Seat maps, bag policies and what's on.</p></div></section>
+<main class="wrap section">
+    <div class="venue-directory">
+        <a class="venue-row" th:each="venue : ${venues}" th:href="@{/venues/{slug}(slug=${venue.slug})}">
+            <div th:replace="fragments/layout :: photo(${venue.photo}, ${venue.name})"></div>
+            <div>
+                <span class="eyebrow" th:text="${venue.kind}">Arena</span>
+                <h3 th:text="${venue.name}">Venue</h3>
+                <p class="muted" th:text="${venue.address} + ', ' + ${venue.city} + ', ' + ${venue.region}"></p>
+            </div>
+            <div class="venue-row-stats">
+                <span><strong th:text="${venueCounts.getOrDefault(venue.id, 0L)}">3</strong>events</span>
+                <span><strong th:text="${venue.capacityLabel}">18,000</strong>capacity</span>
+            </div>
+            <span class="button button-outline button-small">View Events</span>
+        </a>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

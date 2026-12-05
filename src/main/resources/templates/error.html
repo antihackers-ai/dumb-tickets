@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="utf-8"><title>Something went wrong | DumbTickets</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div class="sample-banner"><strong>SAMPLE</strong> DumbTickets isn't a real ticket seller. It's an Antihackers demo with security mistakes left in on purpose. Don't enter real details.</div>
+<header class="site-header"><div class="wrap header-top"><a href="/" class="wordmark"><span class="wordmark-mark"><svg><use href="/icons.svg#ticket"/></svg></span><div><span>dumb</span>tickets</div></a></div></header>
+<main class="wrap empty-state" style="padding:100px 0">
+    <h1 style="font-size:64px" th:text="${status}">404</h1>
+    <h3 th:text="${status == 404 ? 'We couldn''t find that page.' : (message != null and !message.isEmpty() ? message : 'Something went wrong.')}">Not found</h3>
+    <p style="margin-top:18px"><a class="button button-blue" href="/">Back to DumbTickets</a></p>
+</main>
+</body>
+</html>

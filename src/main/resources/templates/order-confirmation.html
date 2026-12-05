@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Order ' + ${order.orderNumber})"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<div class="wrap steps-bar">
+    <span class="step done"><i>1</i>Seats</span><span class="step-line"></span>
+    <span class="step done"><i>2</i>Payment</span><span class="step-line"></span>
+    <span class="step active"><i>3</i>Confirmation</span>
+</div>
+<main class="wrap confirmation-layout">
+    <section>
+        <div class="confirmation-head">
+            <span class="confirm-icon"><svg><use href="/icons.svg#check"/></svg></span>
+            <div>
+                <h1 th:text="${param.resale != null ? 'You got resale tickets.' : 'You''re going!'}">You're going!</h1>
+                <p class="muted" th:text="'Order ' + ${order.orderNumber} + ' · A receipt was sent to ' + ${currentUser.email}"></p>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="ticket-group-head">
+                <div th:replace="fragments/layout :: photo(${order.first.event.photo}, ${order.first.event.performer})"></div>
+                <div>
+                    <span class="eyebrow" th:text="${order.first.event.weekdayLabel} + ' · ' + ${order.first.event.monthLabel} + ' ' + ${order.first.event.dayLabel} + ' · ' + ${order.first.event.timeLabel}"></span>
+                    <h2 th:text="${order.first.event.title}"></h2>
+                    <p th:text="${order.first.event.venueName} + ', ' + ${order.first.event.locationLabel}"></p>
+                </div>
+            </div>
+            <div class="ticket-strip">
+                <article class="mobile-ticket" th:each="ticket : ${order.tickets}">
+                    <div class="mobile-ticket-main">
+                        <span class="tier-label" th:text="${ticket.tier.name}"></span>
+                        <div class="seat-grid">
+                            <div><small>SECTION</small><strong th:text="${ticket.section}"></strong></div>
+                            <div><small>ROW</small><strong th:text="${ticket.seatRow}"></strong></div>
+                            <div><small>SEAT</small><strong th:text="${ticket.seatNumber}"></strong></div>
+                        </div>
+                        <div class="mobile-ticket-meta">Ticket <code th:text="${ticket.code}"></code></div>
+                    </div>
+                    <div class="mobile-ticket-qr"><img th:src="@{/tickets/qr/{code}.svg(code=${ticket.code})}" th:alt="'QR code for ' + ${ticket.code}"></div>
+                </article>
+            </div>
+        </div>
+    </section>
+    <aside class="side-stack">
+        <div class="panel">
+            <div class="panel-head"><h2>Order Summary</h2></div>
+            <div class="panel-body summary-lines">
+                <div><span th:text="${order.first.tier.name} + ' × ' + ${order.tickets.size()}"></span><span th:text="'$' + ${#numbers.formatDecimal(order.total, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                <div class="summary-total"><span>Total paid</span><span th:text="'$' + ${#numbers.formatDecimal(order.total, 1, 'COMMA', 2, 'POINT')}"></span></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>What's next</h2></div>
+            <div class="panel-body next-steps">
+                <div><svg class="icon"><use href="/icons.svg#phone"/></svg><span>Open <a href="/my/tickets">My Tickets</a> on your phone at the door.</span></div>
+                <div><svg class="icon"><use href="/icons.svg#transfer"/></svg><span>Going with friends? Transfer their seats from My Tickets.</span></div>
+                <div><svg class="icon"><use href="/icons.svg#calendar"/></svg><span>Doors open one hour before showtime.</span></div>
+            </div>
+        </div>
+        <a class="button button-blue button-block" href="/my/tickets">View My Tickets</a>
+    </aside>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Transfers')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/my/tickets">My Account</a><span>/</span><span>Transfers</span></div><h1>Transfers</h1><p>Tickets you've sent and received.</p></div></section>
+<main class="wrap account-layout">
+    <aside th:replace="fragments/layout :: accountNav(${section})"></aside>
+    <div class="panel">
+        <table class="data-table">
+            <tr><th></th><th>Event</th><th>Seat</th><th>From</th><th>To</th><th>When</th></tr>
+            <tr th:each="transfer : ${transfers}">
+                <td><span class="status-pill" th:classappend="${transfer.sender.id == currentUser.id} ? 'pending'" th:text="${transfer.sender.id == currentUser.id ? 'Sent' : 'Received'}"></span></td>
+                <td><strong th:text="${transfer.ticket.event.title}"></strong><br><small class="muted" th:text="${transfer.ticket.event.longDateLabel}"></small></td>
+                <td th:text="${transfer.ticket.seatLabel}"></td>
+                <td th:text="${transfer.sender.displayName}"></td>
+                <td th:text="${transfer.recipient.displayName}"></td>
+                <td th:text="${transfer.transferredLabel}"></td>
+            </tr>
+        </table>
+        <div class="empty-state" th:if="${transfers.isEmpty()}"><h3>No transfers yet</h3><p>Send a ticket from <a href="/my/tickets" style="color:var(--blue);font-weight:700">My Tickets</a>.</p></div>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

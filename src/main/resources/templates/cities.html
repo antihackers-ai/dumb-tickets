@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Events by City')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(true)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Cities</span></div><h1>Events by City</h1><p>Concerts, games, comedy and theater in ten cities.</p></div></section>
+<main class="wrap section">
+    <div class="city-grid city-grid-large">
+        <a class="city-tile" th:each="city : ${allCities}" th:href="@{/cities/{slug}(slug=${city.slug})}">
+            <div class="tile-backdrop" th:insert="fragments/layout :: photo(${city.photo}, ${city.name})"></div>
+            <div class="city-tile-copy">
+                <strong th:text="${city.name}">Seattle</strong>
+                <small th:text="${cityCounts.getOrDefault(city.slug, 0L)} + ' events · ' + ${city.region}">4 events</small>
+                <p th:text="${city.tagline}"></p>
+            </div>
+        </a>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

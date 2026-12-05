@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Resale Listings')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<section class="page-head"><div class="wrap account-bar"><div><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/my/tickets">My Account</a><span>/</span><span>Resale Listings</span></div><h1>Resale Listings</h1><p>Tickets you're selling on Verified Resale.</p></div><a class="button button-blue" href="/sell">List Tickets</a></div></section>
+<main class="wrap account-layout">
+    <aside th:replace="fragments/layout :: accountNav(${section})"></aside>
+    <div style="display:grid;gap:18px;align-content:start">
+        <div class="notice notice-success" th:if="${param.listed != null}"><svg class="icon"><use href="/icons.svg#check"/></svg><span th:text="'Ticket ' + ${param.listed[0]} + ' is now listed on Verified Resale.'"></span></div>
+        <div class="panel">
+            <table class="data-table">
+                <tr><th>Event</th><th>Seat</th><th>Price</th><th>Status</th><th></th></tr>
+                <tr th:each="listing : ${listings}">
+                    <td><strong th:text="${listing.ticket.event.title}"></strong><br><small class="muted" th:text="${listing.ticket.event.longDateLabel}"></small></td>
+                    <td th:text="${listing.ticket.seatLabel}"></td>
+                    <td><strong th:text="'$' + ${#numbers.formatDecimal(listing.price, 1, 2)}"></strong></td>
+                    <td><span class="status-pill" th:classappend="${!listing.active} ? 'pending'" th:text="${listing.active ? 'Listed' : 'Closed'}"></span></td>
+                    <td><form th:if="${listing.active}" method="post" th:action="@{/my/listings/{id}/cancel(id=${listing.id})}"><button class="link-button" type="submit">Remove</button></form></td>
+                </tr>
+            </table>
+            <div class="empty-state" th:if="${listings.isEmpty()}"><h3>Nothing listed</h3><p>Can't make a show? <a href="/sell" style="color:var(--blue);font-weight:700">Sell your tickets</a>.</p></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

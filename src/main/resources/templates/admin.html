@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Box Office')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Box Office</span></div><h1>Box Office</h1><p>Promoter tools. Import new events from a partner XML feed.</p></div></section>
+<main class="wrap" style="display:grid;gap:28px;padding-top:32px">
+    <div class="notice notice-error" th:if="${error}"><span th:text="${error}"></span></div>
+    <div class="notice notice-success" th:if="${imported}"><span th:text="'Imported ' + ${imported.size()} + ' events.'"></span></div>
+    <div class="panel" th:if="${imported}">
+        <div class="panel-head"><h2>Import preview</h2></div>
+        <div class="panel-body">
+            <div th:each="event : ${imported}" style="margin-bottom:14px">
+                <strong th:text="${event.title}"></strong> · <span class="muted" th:text="${event.venueName}"></span>
+                <pre style="white-space:pre-wrap;font-size:13px;background:var(--surface);padding:12px;border-radius:4px" th:text="${event.description}"></pre>
+            </div>
+        </div>
+    </div>
+    <form class="panel" method="post" action="/admin/events/import" enctype="multipart/form-data">
+        <div class="panel-head"><h2>Import events (XML)</h2><input type="file" name="file" accept=".xml"></div>
+        <div class="panel-body" style="display:grid;gap:14px">
+            <textarea class="code field" name="xml">&lt;events&gt;
+  &lt;event&gt;
+    &lt;title&gt;Mild Sauce: Acoustic Night&lt;/title&gt;
+    &lt;performer&gt;Mild Sauce&lt;/performer&gt;
+    &lt;category&gt;concerts&lt;/category&gt;
+    &lt;venue&gt;The Copper Room&lt;/venue&gt;
+    &lt;city&gt;Seattle&lt;/city&gt;&lt;region&gt;WA&lt;/region&gt;
+    &lt;startsAt&gt;2027-03-14T20:00:00&lt;/startsAt&gt;
+    &lt;description&gt;Unplugged and still mild.&lt;/description&gt;
+    &lt;tier name="General Admission" section="GA" price="55.00"&gt;Standing room&lt;/tier&gt;
+  &lt;/event&gt;
+&lt;/events&gt;</textarea>
+            <button class="button button-blue" type="submit" style="justify-self:start">Import Events</button>
+        </div>
+    </form>
+    <div class="panel">
+        <div class="panel-head"><h2>All events</h2><span class="muted" th:text="${events.size()} + ' events'"></span></div>
+        <table class="admin-table">
+            <tr><th>ID</th><th>Event</th><th>Date</th><th>Venue</th><th>Status</th></tr>
+            <tr th:each="event : ${events}">
+                <td th:text="${event.id}"></td>
+                <td><a th:href="@{/events/{slug}(slug=${event.slug})}" th:text="${event.title}" style="font-weight:600"></a></td>
+                <td th:text="${event.longDateLabel}"></td>
+                <td th:text="${event.venueName}"></td>
+                <td><span class="status-pill" th:classappend="${!event.onSale} ? 'pending'" th:text="${event.onSale ? 'On sale' : 'On sale ' + event.monthLabel + ' ' + event.onSaleAt.dayOfMonth}"></span></td>
+            </tr>
+        </table>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

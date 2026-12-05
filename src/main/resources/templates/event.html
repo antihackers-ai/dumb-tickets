@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head(${event.title} + ' Tickets')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="edp-header">
+    <div class="edp-backdrop"><img th:src="${event.photo}" alt="" onerror="this.remove()"></div>
+    <div class="wrap edp-header-inner">
+        <div class="edp-thumb" th:insert="fragments/layout :: photo(${event.photo}, ${event.performer})"></div>
+        <div class="edp-title">
+            <div class="breadcrumbs"><a href="/">Home</a><span>/</span><a th:href="@{/category/{slug}(slug=${event.category.slug})}" th:text="${event.category.label}">Concerts</a><span>/</span><a th:if="${event.artist != null}" th:href="@{/artists/{slug}(slug=${event.artist.slug})}" th:text="${event.performer}"></a></div>
+            <h1 th:text="${event.title}">The Loud Neighbors</h1>
+            <div class="edp-meta">
+                <span><svg class="icon"><use href="/icons.svg#calendar"/></svg><span th:text="${event.weekdayLabel} + ' • ' + ${event.monthLabel} + ' ' + ${event.dayLabel} + ', ' + ${event.startsAt.year} + ' • ' + ${event.timeLabel}">Fri</span></span>
+                <span><svg class="icon"><use href="/icons.svg#pin"/></svg><a th:if="${event.venue != null}" th:href="@{/venues/{slug}(slug=${event.venue.slug})}" th:text="${event.venueName} + ', ' + ${event.locationLabel}">Venue</a><span th:if="${event.venue == null}" th:text="${event.venueName} + ', ' + ${event.locationLabel}"></span></span>
+            </div>
+        </div>
+        <div class="edp-actions">
+            <a class="button button-glass button-small" href="#about"><svg class="icon"><use href="/icons.svg#help"/></svg>More Info</a>
+            <button class="button button-glass button-small" type="button"><svg class="icon"><use href="/icons.svg#heart"/></svg>Save</button>
+        </div>
+    </div>
+</section>
+
+<th:block th:if="${event.onSale}">
+<div class="edp-filters">
+    <div class="wrap edp-filters-inner">
+        <label class="filter-select"><span>Tickets</span>
+            <select id="quantity-filter">
+                <option th:each="count : ${#numbers.sequence(1, 8)}" th:value="${count}" th:text="${count} + (${count} == 1 ? ' Ticket' : ' Tickets')" th:selected="${count == 2}">2 Tickets</option>
+            </select>
+        </label>
+        <label class="filter-price"><span>Max price</span>
+            <input type="range" id="price-filter" min="0" th:max="${maxPrice}" th:value="${maxPrice}" step="5">
+            <strong id="price-label" th:text="'$' + ${maxPrice} + '+'">$500</strong>
+        </label>
+        <div class="filter-toggles">
+            <label class="toggle"><input type="checkbox" id="show-standard" checked><span>Standard</span></label>
+            <label class="toggle"><input type="checkbox" id="show-resale" checked><span><svg class="icon"><use href="/icons.svg#shield"/></svg>Verified Resale</span></label>
+        </div>
+        <label class="filter-select filter-sort"><span>Sort by</span>
+            <select id="sort-filter"><option value="price">Price low to high</option><option value="best">Best seats</option></select>
+        </label>
+    </div>
+</div>
+
+<main class="wrap edp-layout" id="tickets">
+    <aside class="offer-panel">
+        <div class="offer-panel-head">
+            <strong><span id="offer-count" th:text="${offers.size() + resale.size()}">12</span> listings</strong>
+            <button type="button" class="link-button link-blue" id="clear-section" hidden>Show all sections</button>
+        </div>
+        <div class="offer-list" id="offer-list">
+            <form class="offer offer-resale" th:each="listing : ${resale}" method="post" th:action="@{/resale/{id}/buy(id=${listing.id})}"
+                  th:attr="data-price=${listing.price},data-tier=${listing.ticket.tier.id},data-type='resale',data-zone=${event.tiers.indexOf(listing.ticket.tier) > 3 ? 3 : event.tiers.indexOf(listing.ticket.tier)},data-available=1">
+                <div class="offer-main">
+                    <strong th:text="'Sec ' + ${listing.ticket.section} + ' • Row ' + ${listing.ticket.seatRow}">Sec 104 • Row A</strong>
+                    <span class="offer-badge resale"><svg class="icon"><use href="/icons.svg#shield"/></svg>Verified Resale Ticket</span>
+                    <small th:text="${listing.ticket.tier.name} + ' • 1 ticket'">Floor</small>
+                </div>
+                <div class="offer-price"><strong th:text="'$' + ${#numbers.formatDecimal(listing.price, 1, 2)}">$165.00</strong><small>incl. fees</small></div>
+                <button class="offer-go" type="submit" aria-label="Buy"><svg><use href="/icons.svg#chevron"/></svg></button>
+            </form>
+            <a class="offer" th:each="offer : ${offers}" th:href="@{/checkout(tier=${offer.tier.id}, quantity=2)}"
+               th:attr="data-price=${offer.price},data-tier=${offer.tier.id},data-type='standard',data-zone=${offer.zone},data-available=${offer.available}">
+                <div class="offer-main">
+                    <strong th:text="'Sec ' + ${offer.section} + ' • Row ' + ${offer.seatRow}">Sec 104 • Row A</strong>
+                    <span class="offer-badge"><i th:class="'zone-swatch zone-' + ${offer.zone}"></i><span th:text="${offer.tier.name}"></span></span>
+                    <small th:text="'Standard Admission' + (${offer.available} < 5 ? ' • Only ' + ${offer.available} + ' left' : '')">Standard Admission</small>
+                </div>
+                <div class="offer-price"><strong th:text="'$' + ${#numbers.formatDecimal(offer.price, 1, 2)}">$152.22</strong><small>incl. fees</small></div>
+                <span class="offer-go"><svg><use href="/icons.svg#chevron"/></svg></span>
+            </a>
+            <div class="empty-state" id="offer-empty" hidden><h3>No tickets match</h3><p>Try a higher price or fewer tickets.</p></div>
+        </div>
+        <div class="offer-foot"><svg class="icon"><use href="/icons.svg#shield"/></svg><span>Prices include fees. Covered by the Fan Guarantee. Limit 8 tickets per customer.</span></div>
+    </aside>
+
+    <section class="map-panel">
+        <div th:replace="fragments/seatmap :: seatMap(${event})"></div>
+        <div class="legend">
+            <span th:each="tier, status : ${event.tiers}"><i th:class="'zone-swatch zone-' + ${status.index > 3 ? 3 : status.index}"></i><span th:text="${tier.name}"></span><small th:text="'$' + ${#numbers.formatDecimal(tier.price.add(tier.serviceFee), 1, 0)}"></small></span>
+            <span><i class="zone-swatch zone-resale"></i>Verified Resale</span>
+        </div>
+    </section>
+</main>
+</th:block>
+
+<main class="wrap" th:unless="${event.onSale}">
+    <div class="onsale-card">
+        <svg class="icon"><use href="/icons.svg#clock"/></svg>
+        <div><h2>Tickets aren't on sale yet</h2><p class="muted" th:text="'General on-sale starts ' + ${event.onSaleLabel} + '. Presale details will be sent to fans who follow ' + ${event.performer} + '.'"></p></div>
+        <button class="button button-blue" type="button">Get a Reminder</button>
+    </div>
+</main>
+
+<div class="wrap edp-details">
+    <div>
+        <div class="about" id="about">
+            <h2>About this event</h2>
+            <p th:text="${event.description}">Description</p>
+        </div>
+        <a class="artist-strip" th:if="${event.artist != null}" th:href="@{/artists/{slug}(slug=${event.artist.slug})}">
+            <span class="avatar avatar-large"><img th:src="${event.artist.photo}" alt="" onerror="this.remove()"></span>
+            <span><small th:text="${event.artist.kindLabel}">Artist</small><strong th:text="${event.artist.name}"></strong><span class="muted" th:text="${event.artist.followersLabel} + ' followers • ' + ${event.artist.hometown}"></span></span>
+            <span class="section-link">View profile<svg><use href="/icons.svg#chevron"/></svg></span>
+        </a>
+        <div class="venue-card" id="venue">
+            <div class="info-block"><h4><svg class="icon"><use href="/icons.svg#pin"/></svg>Venue</h4><p th:text="${event.venueName} + ', ' + ${event.locationLabel} + '. Doors open one hour before showtime.'"></p></div>
+            <div class="info-block"><h4><svg class="icon"><use href="/icons.svg#phone"/></svg>Mobile tickets</h4><p>Your QR code appears in My Tickets right after checkout and refreshes at the door.</p></div>
+            <div class="info-block"><h4><svg class="icon"><use href="/icons.svg#bag"/></svg>Bag policy</h4><p>Clear bags up to 12 x 6 x 12 inches. Small clutches allowed.</p></div>
+            <div class="info-block"><h4><svg class="icon"><use href="/icons.svg#accessible"/></svg>Accessibility</h4><p>Accessible seating on every level. Up to 3 companion seats per order.</p></div>
+        </div>
+    </div>
+    <div>
+        <section th:unless="${otherDates.isEmpty()}">
+            <h2 class="side-title" th:text="'More ' + ${event.performer} + ' Dates'">More Dates</h2>
+            <div class="event-list compact-list">
+                <th:block th:each="other : ${otherDates}"><div th:replace="fragments/layout :: eventRow(${other})"></div></th:block>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="wrap">
+    <section class="section" th:unless="${related.isEmpty()}">
+        <div class="section-head"><div><h2>Fans Also Viewed</h2></div></div>
+        <div class="card-grid">
+            <th:block th:each="other : ${related}"><a th:replace="fragments/layout :: eventCard(${other})"></a></th:block>
+        </div>
+    </section>
+</div>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+<script src="/js/seatmap.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Create Account')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<main class="auth-layout">
+    <div class="auth-photo">
+        <div th:replace="fragments/layout :: photo('/images/photos/auth-crowd.jpg', 'Two friends walking into an arena')"></div>
+        <div class="auth-photo-copy"><h2>Front row, zero hassle.</h2><p>One account for every concert, game and show.</p></div>
+    </div>
+    <div class="auth-form">
+        <form class="auth-form-inner" method="post" action="/register">
+            <h1>Create Account</h1>
+            <p class="muted">Already have one? <a href="/login" style="color:var(--blue);font-weight:700">Sign in</a></p>
+            <div class="notice notice-error" th:if="${error}"><span th:text="${error}"></span></div>
+            <label class="field">Full name<input name="displayName" required></label>
+            <label class="field">Email address<input name="email" type="email" required></label>
+            <label class="field">Password<input name="password" type="password" required></label>
+            <label class="checkbox"><input type="checkbox" checked><span class="muted">Send me presale alerts and event news.</span></label>
+            <button class="button button-blue button-block" type="submit">Create Account</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

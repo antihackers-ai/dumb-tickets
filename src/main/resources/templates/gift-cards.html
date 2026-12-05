@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Gift Cards')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="banner banner-tall banner-left">
+    <div class="tile-backdrop" th:insert="fragments/layout :: photo('/images/photos/gift-cards-hero.jpg', 'Gift cards and tickets')"></div>
+    <div class="wrap banner-copy">
+        <span class="eyebrow eyebrow-light">DumbTickets Gift Cards</span>
+        <h1>The gift of a great night out.</h1>
+        <p>Good for any concert, game, show or play. Delivered by email in seconds. Never expires.</p>
+        <a class="button button-white button-large" href="#buy">Send a Gift Card</a>
+    </div>
+</section>
+
+<main class="wrap">
+    <form class="gift-layout section" method="post" action="/gift-cards" id="buy">
+        <div>
+            <h2 class="form-title">1. Choose a design</h2>
+            <div class="gift-designs">
+                <label class="gift-option"><input type="radio" name="design" value="royal" checked><span class="gift-card gift-royal"><span class="gift-logo"><svg><use href="/icons.svg#ticket"/></svg>dumbtickets</span><span class="gift-tag">Front row, zero hassle.</span></span></label>
+                <label class="gift-option"><input type="radio" name="design" value="midnight"><span class="gift-card gift-midnight"><span class="gift-logo"><svg><use href="/icons.svg#ticket"/></svg>dumbtickets</span><span class="gift-tag">Happy birthday. Let's go.</span></span></label>
+                <label class="gift-option"><input type="radio" name="design" value="stage"><span class="gift-card gift-stage"><img src="/images/photos/category-concerts.jpg" alt="" onerror="this.remove()"><span class="gift-logo"><svg><use href="/icons.svg#ticket"/></svg>dumbtickets</span><span class="gift-tag">See you in the pit.</span></span></label>
+                <label class="gift-option"><input type="radio" name="design" value="holiday"><span class="gift-card gift-holiday"><img src="/images/photos/event-the-nutcracker-cracked.jpg" alt="" onerror="this.remove()"><span class="gift-logo"><svg><use href="/icons.svg#ticket"/></svg>dumbtickets</span><span class="gift-tag">Happy holidays.</span></span></label>
+            </div>
+            <h2 class="form-title">2. Pick an amount</h2>
+            <div class="amount-options">
+                <label th:each="amount : ${ {25, 50, 100, 150, 250, 500} }"><input type="radio" name="amount" th:value="${amount}" th:checked="${amount == 100}"><span th:text="'$' + ${amount}">$100</span></label>
+            </div>
+            <h2 class="form-title">3. Who's it for?</h2>
+            <div class="form-grid">
+                <label class="field">Recipient name<input name="recipientName" required placeholder="First and last name"></label>
+                <label class="field">Recipient email<input name="recipientEmail" type="email" required placeholder="friend@example.com"></label>
+                <label class="field full">Message<textarea name="message" rows="3" placeholder="Front row, on me."></textarea></label>
+                <label class="field">Delivery date<input type="date"></label>
+                <label class="field">Your name<input th:value="${currentUser != null ? currentUser.displayName : ''}"></label>
+            </div>
+        </div>
+        <aside class="panel buy-box">
+            <div class="panel-head"><h2>Summary</h2></div>
+            <div class="panel-body" style="display:grid;gap:14px">
+                <div class="summary-lines"><div><span>Gift card</span><span>Email delivery</span></div><div class="muted"><span>Fees</span><span>$0.00</span></div></div>
+                <button class="button button-blue button-block button-large" type="submit">Buy Gift Card</button>
+                <div class="assurance"><svg><use href="/icons.svg#shield"/></svg><span>Sample only. Nothing is charged and no card is sent.</span></div>
+            </div>
+        </aside>
+    </form>
+
+    <section class="section">
+        <div class="steps-grid">
+            <div class="step-card"><svg class="icon"><use href="/icons.svg#gift"/></svg><h3>Any event, any city</h3><p class="muted">Concerts, sports, comedy and theater.</p></div>
+            <div class="step-card"><svg class="icon"><use href="/icons.svg#clock"/></svg><h3>Never expires</h3><p class="muted">Use it next week or next year.</p></div>
+            <div class="step-card"><svg class="icon"><use href="/icons.svg#phone"/></svg><h3>Instant delivery</h3><p class="muted">Sent by email, or scheduled for the big day.</p></div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

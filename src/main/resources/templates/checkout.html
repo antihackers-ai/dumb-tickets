@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Checkout')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<div class="timer-bar"><div class="wrap"><svg class="icon"><use href="/icons.svg#clock"/></svg>Your seats are held for <strong>09:58</strong>. Complete checkout before time runs out.</div></div>
+
+<div class="wrap steps-bar">
+    <span class="step done"><i>1</i>Seats</span><span class="step-line"></span>
+    <span class="step active"><i>2</i>Payment</span><span class="step-line"></span>
+    <span class="step"><i>3</i>Confirmation</span>
+</div>
+<main class="wrap checkout-layout">
+    <form method="post" action="/checkout" id="checkout-form">
+        <input type="hidden" name="tier" th:value="${tier.id}">
+        <input type="hidden" name="quantity" th:value="${quantity}">
+        <div class="panel checkout-step">
+            <div class="panel-head"><h2><span class="step-number">1</span>Delivery</h2></div>
+            <div class="panel-body">
+                <div class="notice notice-info"><svg class="icon"><use href="/icons.svg#phone"/></svg><span>Mobile tickets. Ready in My Tickets as soon as you check out.</span></div>
+            </div>
+        </div>
+        <div class="panel checkout-step">
+            <div class="panel-head"><h2><span class="step-number">2</span>Payment</h2><span class="muted" style="display:flex;gap:6px;align-items:center;font-size:13px"><svg class="icon" style="width:16px;height:16px"><use href="/icons.svg#lock"/></svg>Encrypted</span></div>
+            <div class="panel-body form-grid">
+                <label class="field full">Name on card<input name="cardholderName" th:value="${currentUser.displayName}" autocomplete="off"></label>
+                <label class="field full">Card number<input placeholder="0000 0000 0000 0000" autocomplete="off" value="4000 0000 0000 0002"></label>
+                <label class="field">Expiration<input placeholder="MM / YY" value="12 / 29" autocomplete="off"></label>
+                <label class="field">Security code<input placeholder="CVC" value="123" autocomplete="off"></label>
+                <label class="field full">Billing ZIP<input placeholder="ZIP" value="98101" autocomplete="off"></label>
+            </div>
+        </div>
+        <div class="panel checkout-step">
+            <div class="panel-head"><h2><span class="step-number">3</span>Ticket Insurance</h2></div>
+            <div class="panel-body">
+                <label class="checkbox"><input type="checkbox" name="insurance"><span><strong>Protect my order</strong><br><span class="muted">Refund if you can't attend because of illness, travel delays and more. Made-up coverage, sample only.</span></span></label>
+            </div>
+        </div>
+        <button class="button button-blue button-block" type="submit" style="padding:16px">Place Order</button>
+        <p class="muted" style="font-size:12px;margin-top:12px;text-align:center">This is a sample site. No card is charged and nothing is shipped.</p>
+    </form>
+
+    <aside class="panel order-summary">
+        <div th:replace="fragments/layout :: photo(${event.photo}, ${event.performer})"></div>
+        <div class="panel-body" style="display:grid;gap:16px">
+            <div>
+                <h2 style="font-size:20px" th:text="${event.title}">Event</h2>
+                <p class="muted" style="font-size:14px;margin-top:4px" th:text="${event.longDateLabel} + ' · ' + ${event.timeLabel}"></p>
+                <p class="muted" style="font-size:14px" th:text="${event.venueName} + ', ' + ${event.locationLabel}"></p>
+            </div>
+            <div class="summary-lines">
+                <div><span th:text="${tier.name} + ' × ' + ${quantity}">Tier</span><span th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                <div class="muted"><span>Service fees</span><span th:text="'$' + ${#numbers.formatDecimal(fees, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                <div class="muted"><span>Facility charge</span><span th:text="'$' + ${#numbers.formatDecimal(facilityFee, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                <div class="summary-total"><span>Total</span><span th:text="'$' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}"></span></div>
+            </div>
+            <div class="assurance"><svg><use href="/icons.svg#shield"/></svg><span>Fan Guarantee: full refund if the event is canceled.</span></div>
+        </div>
+    </aside>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

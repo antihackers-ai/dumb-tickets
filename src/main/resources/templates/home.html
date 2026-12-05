@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Concert Tickets, Sports, Comedy & Theater')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(true)"></th:block>
+
+<section class="hero" id="hero">
+    <div class="hero-slide" th:each="hero, status : ${heroSlides}" th:classappend="${status.first} ? 'active'">
+        <div class="hero-backdrop" th:insert="fragments/layout :: photo(${hero.photo}, ${hero.performer})"></div>
+        <div class="wrap hero-content">
+            <div class="hero-eyebrow"><svg class="icon"><use th:href="'/icons.svg#' + ${hero.category.slug}"/></svg><span th:text="${hero.badge != null ? hero.badge : 'Featured'}">Featured</span></div>
+            <h1 th:text="${hero.performer}">The Loud Neighbors</h1>
+            <div class="hero-subtitle" th:text="${hero.subtitle}">Turn It Down Tour</div>
+            <div class="hero-meta">
+                <span><svg class="icon"><use href="/icons.svg#calendar"/></svg><span th:text="${hero.longDateLabel} + ' • ' + ${hero.timeLabel}"></span></span>
+                <span><svg class="icon"><use href="/icons.svg#pin"/></svg><span th:text="${hero.venueName} + ', ' + ${hero.city}"></span></span>
+            </div>
+            <div class="hero-actions">
+                <a class="button button-blue button-large" th:href="@{/events/{slug}(slug=${hero.slug})}">Find Tickets</a>
+                <a class="button button-glass button-large" th:href="@{/artists/{slug}(slug=${hero.artist.slug})}">See All Dates</a>
+            </div>
+        </div>
+    </div>
+    <div class="wrap hero-controls">
+        <button type="button" class="hero-arrow" data-direction="-1" aria-label="Previous"><svg style="transform:rotate(180deg)"><use href="/icons.svg#chevron"/></svg></button>
+        <div class="hero-dots"><button type="button" th:each="hero, status : ${heroSlides}" th:classappend="${status.first} ? 'active'" th:attr="data-index=${status.index},aria-label=${hero.performer}"></button></div>
+        <button type="button" class="hero-arrow" data-direction="1" aria-label="Next"><svg><use href="/icons.svg#chevron"/></svg></button>
+    </div>
+</section>
+
+<div class="category-strip">
+    <div class="wrap">
+        <a class="chip active" href="/discover">All Events</a>
+        <a class="chip" th:each="category : ${categories}" th:href="@{/category/{slug}(slug=${category.slug})}">
+            <svg><use th:href="'/icons.svg#' + ${category.slug}"/></svg><span th:text="${category.label}">Concerts</span>
+        </a>
+        <a class="chip" href="/discover?when=week"><svg><use href="/icons.svg#calendar"/></svg>This Week</a>
+        <a class="chip" href="/cities/seattle"><svg><use href="/icons.svg#pin"/></svg>Near Seattle</a>
+    </div>
+</div>
+
+<main class="wrap">
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Trending Now</h2><p>The tours, games and shows fans are buying right now.</p></div>
+            <a class="section-link" href="/discover">See all events<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="card-grid">
+            <th:block th:each="event : ${trending}"><a th:replace="fragments/layout :: eventCard(${event})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Top Artists</h2><p>Follow your favorites and get presale alerts first.</p></div>
+            <a class="section-link" href="/category/concerts">All artists<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="artist-rail">
+            <th:block th:each="artist : ${topArtists}"><a th:replace="fragments/layout :: artistCard(${artist})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="campaign">
+        <div class="campaign-backdrop" th:insert="fragments/layout :: photo('/images/photos/campaign-gift-cards.jpg', 'Two friends at the front of a concert')"></div>
+        <div class="campaign-copy">
+            <small>DumbTickets Gift Cards</small>
+            <h2>Give them the front row.</h2>
+            <p>Good for any concert, game, show or play on DumbTickets. Delivered by email in seconds, never expires.</p>
+            <a class="button button-white" href="/gift-cards">Shop Gift Cards</a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Coming Up Soon</h2><p>On sale now and happening in the next few weeks.</p></div>
+            <a class="section-link" href="/discover?when=month">Next 30 days<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="event-list">
+            <th:block th:each="event : ${comingUp}"><div th:replace="fragments/layout :: eventRow(${event})"></div></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Browse by Category</h2><p>Find your next night out.</p></div>
+        </div>
+        <div class="tile-grid">
+            <a class="tile" th:each="cover : ${categoryCovers}" th:href="@{/category/{slug}(slug=${cover.category.slug})}">
+                <div class="tile-backdrop" th:insert="fragments/layout :: photo(${cover.photo}, ${cover.category.label})"></div>
+                <div class="tile-copy">
+                    <svg><use th:href="'/icons.svg#' + ${cover.category.slug}"/></svg>
+                    <h3 th:text="${cover.category.label}">Concerts</h3>
+                    <span><span th:text="${cover.count} + ' events on sale'">6 events</span><svg class="icon" style="width:14px;height:14px"><use href="/icons.svg#arrow"/></svg></span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Verified Resale</h2><p>Sold-out shows, resold by real fans. Every ticket reissued in your name.</p></div>
+            <a class="section-link" href="/sell">How resale works<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="resale-grid">
+            <a class="resale-card" th:each="listing : ${resaleDeals}" th:href="@{/events/{slug}(slug=${listing.ticket.event.slug})}">
+                <div th:replace="fragments/layout :: photo(${listing.ticket.event.photo}, ${listing.ticket.event.performer})"></div>
+                <div class="resale-card-body">
+                    <span class="resale-pill"><svg class="icon"><use href="/icons.svg#shield"/></svg>Verified Resale</span>
+                    <strong th:text="${listing.ticket.event.title}">Event</strong>
+                    <small th:text="${listing.ticket.event.monthLabel} + ' ' + ${listing.ticket.event.dayLabel} + ' · ' + ${listing.ticket.event.venueName}"></small>
+                    <div class="resale-card-foot"><span th:text="${listing.ticket.tier.name} + ' · Sec ' + ${listing.ticket.section}"></span><strong th:text="'$' + ${#numbers.formatDecimal(listing.price, 1, 0)}"></strong></div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Explore Cities</h2><p>Every big night out, city by city.</p></div>
+            <a class="section-link" href="/cities">All cities<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="city-grid">
+            <a class="city-tile" th:each="city : ${homeCities}" th:href="@{/cities/{slug}(slug=${city.slug})}">
+                <div class="tile-backdrop" th:insert="fragments/layout :: photo(${city.photo}, ${city.name})"></div>
+                <div class="city-tile-copy"><strong th:text="${city.name}">Seattle</strong><small th:text="${city.region}">WA</small></div>
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Arts &amp; Theater</h2><p>Musicals, plays and the holiday ballet.</p></div>
+            <a class="section-link" href="/category/theater">All theater<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="card-grid">
+            <th:block th:each="event : ${theaterPicks}"><a th:replace="fragments/layout :: eventCard(${event})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Popular in the Pacific Northwest</h2><p>Seattle, Portland and nearby.</p></div>
+            <a class="section-link" href="/cities/seattle">More near you<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="card-grid">
+            <th:block th:each="event : ${nearby}"><a th:replace="fragments/layout :: eventCard(${event})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Featured Venues</h2><p>Arenas, stadiums and the rooms with the best acoustics.</p></div>
+            <a class="section-link" href="/venues">All venues<svg><use href="/icons.svg#chevron"/></svg></a>
+        </div>
+        <div class="card-grid">
+            <th:block th:each="venue : ${homeVenues}"><a th:replace="fragments/layout :: venueCard(${venue})"></a></th:block>
+        </div>
+    </section>
+
+    <section class="guarantee">
+        <div class="guarantee-photo" th:insert="fragments/layout :: photo('/images/photos/lifestyle-fan-guarantee.jpg', 'A fan scanning a mobile ticket at the door')"></div>
+        <div class="guarantee-copy">
+            <span class="eyebrow">Fan Guarantee</span>
+            <h2>Every ticket, verified at the door.</h2>
+            <p>Mobile tickets live in your account and scan straight from your phone. If the event is canceled, you get your money back.</p>
+            <ul class="guarantee-points">
+                <li><span class="icon-box"><svg class="icon"><use href="/icons.svg#phone"/></svg></span><div><strong>Mobile entry</strong><span>Your QR code is ready in My Tickets the second you check out.</span></div></li>
+                <li><span class="icon-box"><svg class="icon"><use href="/icons.svg#transfer"/></svg></span><div><strong>Easy transfers</strong><span>Send a ticket to a friend in two taps.</span></div></li>
+                <li><span class="icon-box"><svg class="icon"><use href="/icons.svg#shield"/></svg></span><div><strong>Secure checkout</strong><span>Prices include fees up front. No surprises at the end.</span></div></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="promo-pair">
+        <a class="promo-card" href="/sell">
+            <div class="tile-backdrop" th:insert="fragments/layout :: photo('/images/photos/sell-tickets-hero.jpg', 'A fan listing tickets from his sofa')"></div>
+            <div class="promo-card-copy"><small>Can't make it?</small><h3>Sell your tickets in minutes.</h3><span class="button button-white button-small">Start Selling</span></div>
+        </a>
+        <a class="promo-card" href="/help">
+            <div class="tile-backdrop" th:insert="fragments/layout :: photo('/images/photos/help-center.jpg', 'A support agent')"></div>
+            <div class="promo-card-copy"><small>Questions?</small><h3>Fan support, seven days a week.</h3><span class="button button-white button-small">Visit Help Center</span></div>
+        </a>
+    </section>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+<script src="/js/hero.js"></script>
+</body>
+</html>

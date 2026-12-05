@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head(${venue.name} + ' Tickets and Events')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+
+<section class="banner banner-tall">
+    <div class="tile-backdrop" th:insert="fragments/layout :: photo(${venue.photo}, ${venue.name})"></div>
+    <div class="wrap banner-copy">
+        <div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/venues">Venues</a><span>/</span><span th:text="${venue.name}"></span></div>
+        <span class="event-genre" th:text="${venue.kind}">Arena</span>
+        <h1 th:text="${venue.name}">Venue</h1>
+        <p><svg class="icon" style="vertical-align:-4px"><use href="/icons.svg#pin"/></svg> <span th:text="${venue.address} + ', ' + ${venue.city} + ', ' + ${venue.region}"></span></p>
+    </div>
+</section>
+
+<main class="wrap artist-layout">
+    <div>
+        <section class="section">
+            <div class="section-head"><div><h2>Upcoming Events</h2><p th:text="${events.size()} + ' events on sale'"></p></div></div>
+            <div class="event-list">
+                <th:block th:each="event : ${events}"><div th:replace="fragments/layout :: eventRow(${event})"></div></th:block>
+            </div>
+            <div class="empty-state" th:if="${events.isEmpty()}"><h3>No events on sale</h3></div>
+        </section>
+        <section class="section">
+            <div class="section-head"><div><h2>About the Venue</h2></div></div>
+            <p class="lead" th:text="${venue.about}"></p>
+            <div class="facts-grid">
+                <div class="fact"><svg class="icon"><use href="/icons.svg#seat"/></svg><strong th:text="${venue.capacityLabel}"></strong><small>Capacity</small></div>
+                <div class="fact"><svg class="icon"><use href="/icons.svg#clock"/></svg><strong>60 min</strong><small>Doors before show</small></div>
+                <div class="fact"><svg class="icon"><use href="/icons.svg#bag"/></svg><strong>Clear bags</strong><small>12 x 6 x 12 in max</small></div>
+                <div class="fact"><svg class="icon"><use href="/icons.svg#parking"/></svg><strong>On site</strong><small>Prepaid parking</small></div>
+                <div class="fact"><svg class="icon"><use href="/icons.svg#accessible"/></svg><strong>Accessible</strong><small>Seating on every level</small></div>
+                <div class="fact"><svg class="icon"><use href="/icons.svg#phone"/></svg><strong>Mobile only</strong><small>No paper tickets</small></div>
+            </div>
+        </section>
+    </div>
+    <aside class="side-stack">
+        <div class="panel">
+            <div class="panel-head"><h2>Getting There</h2></div>
+            <div class="panel-body venue-map">
+                <svg viewBox="0 0 300 180" role="img" aria-label="Map">
+                    <rect width="300" height="180" fill="#e9eef5"/>
+                    <path d="M0 120 C80 100 140 150 300 110" stroke="#bcd0f2" stroke-width="22" fill="none"/>
+                    <path d="M40 0 L70 180 M0 60 L300 40 M180 0 L210 180" stroke="#fff" stroke-width="8"/>
+                    <path d="M0 150 L300 135" stroke="#fff" stroke-width="5"/>
+                    <circle cx="150" cy="78" r="16" fill="#024ddf" opacity="0.18"/>
+                    <circle cx="150" cy="78" r="7" fill="#024ddf" stroke="#fff" stroke-width="3"/>
+                </svg>
+                <p><strong th:text="${venue.name}"></strong><br><span class="muted" th:text="${venue.address} + ', ' + ${venue.city}"></span></p>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>Nearby Venues</h2></div>
+            <div class="panel-body similar-list">
+                <a th:each="other : ${nearbyVenues}" th:href="@{/venues/{slug}(slug=${other.slug})}">
+                    <span class="avatar avatar-square"><img th:src="${other.photo}" alt="" onerror="this.remove()"></span>
+                    <span><strong th:text="${other.name}"></strong><small th:text="${other.city}"></small></span>
+                </a>
+            </div>
+        </div>
+    </aside>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

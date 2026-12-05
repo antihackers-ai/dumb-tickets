@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Sign In')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<main class="auth-layout">
+    <div class="auth-photo">
+        <div th:replace="fragments/layout :: photo('/images/photos/auth-crowd.jpg', 'Two friends walking into an arena')"></div>
+        <div class="auth-photo-copy"><h2>Your tickets, in your pocket.</h2><p>Sign in to see your mobile tickets, send them to friends and get presale alerts.</p></div>
+    </div>
+    <div class="auth-form">
+        <form class="auth-form-inner" method="post" action="/login">
+            <h1>Sign In</h1>
+            <p class="muted">New to DumbTickets? <a href="/register" style="color:var(--blue);font-weight:700">Create an account</a></p>
+            <div class="notice notice-error" th:if="${error}"><span th:text="${error}"></span></div>
+            <input type="hidden" name="next" th:value="${next}">
+            <label class="field">Email address<input name="email" type="email" required th:value="${email}"></label>
+            <label class="field">Password<input name="password" type="password" required></label>
+            <button class="button button-blue button-block" type="submit">Sign In</button>
+            <div class="demo-accounts">
+                <strong style="color:var(--ink)">Demo accounts</strong><br>
+                <code>pat.fanning@dumb.tickets</code> / <code>letmein123</code><br>
+                <code>jordan.rivera@dumb.tickets</code> / <code>tickets2026</code>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

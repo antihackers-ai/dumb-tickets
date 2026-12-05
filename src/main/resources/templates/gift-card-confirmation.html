@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head('Gift Card Sent')"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<main class="wrap confirmation-layout">
+    <section>
+        <div class="confirmation-head">
+            <span class="confirm-icon"><svg><use href="/icons.svg#check"/></svg></span>
+            <div><h1>Gift card on its way.</h1><p class="muted" th:text="'We sent a $' + ${amount} + ' gift card to ' + ${recipientName} + ' (' + ${recipientEmail} + ').'"></p></div>
+        </div>
+        <div class="gift-preview">
+            <span th:class="'gift-card gift-large gift-' + ${design}">
+                <span class="gift-logo"><svg><use href="/icons.svg#ticket"/></svg>dumbtickets</span>
+                <span class="gift-amount" th:text="'$' + ${amount}">$100</span>
+                <span class="gift-tag" th:text="${message.isEmpty() ? 'Front row, zero hassle.' : message}"></span>
+            </span>
+        </div>
+        <p class="muted" style="margin-top:18px">Card code <code th:text="${cardCode}"></code></p>
+    </section>
+    <aside class="side-stack">
+        <a class="button button-blue button-block" href="/gift-cards">Send Another</a>
+        <a class="button button-outline button-block" href="/discover">Browse Events</a>
+    </aside>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

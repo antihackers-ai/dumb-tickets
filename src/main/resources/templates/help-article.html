@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/layout :: head(${article.title})"></head>
+<body>
+<th:block th:replace="fragments/layout :: header(false)"></th:block>
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/help">Help Center</a><span>/</span><span th:text="${article.topic}"></span></div><h1 th:text="${article.title}"></h1></div></section>
+<main class="wrap artist-layout">
+    <article class="article-body section">
+        <p th:each="paragraph : ${article.paragraphs}" th:text="${paragraph}"></p>
+        <div class="helpful"><span>Was this article helpful?</span><button class="button button-outline button-small" type="button">Yes</button><button class="button button-outline button-small" type="button">No</button></div>
+    </article>
+    <aside class="side-stack section">
+        <div class="panel">
+            <div class="panel-head"><h2 th:text="'More in ' + ${article.topic}"></h2></div>
+            <div class="panel-body topic-lists"><div><a th:each="related : ${relatedArticles}" th:href="@{/help/{slug}(slug=${related.slug})}" th:text="${related.title}"></a><a href="/help">Back to Help Center</a></div></div>
+        </div>
+    </aside>
+</main>
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>
