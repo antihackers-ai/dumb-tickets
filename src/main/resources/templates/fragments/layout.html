@@ -17,6 +17,7 @@
     </div>
     <header class="site-header">
         <div class="wrap header-top">
+            <button type="button" class="mobile-icon menu-toggle" aria-label="Open menu" aria-controls="mobile-drawer" aria-expanded="false"><svg><use href="/icons.svg#menu"/></svg></button>
             <a href="/" class="wordmark" aria-label="DumbTickets home">
                 <span class="wordmark-mark"><svg><use href="/icons.svg#ticket"/></svg></span>
                 <div><span>dumb</span>tickets</div>
@@ -27,11 +28,20 @@
                 <a href="/gift-cards" class="header-utility">Gift Cards</a>
                 <a href="/help" class="header-utility">Help</a>
                 <a th:if="${currentUser != null and currentUser.isAdmin}" href="/admin" class="header-utility">Box Office</a>
-                <a href="/my/tickets" class="header-utility"><svg class="icon"><use href="/icons.svg#ticket"/></svg>My Tickets</a>
+                <a href="/my/tickets" class="header-utility header-mytickets"><svg class="icon"><use href="/icons.svg#ticket"/></svg>My Tickets</a>
                 <a th:if="${currentUser == null}" href="/login" class="header-signin"><svg class="icon"><use href="/icons.svg#user"/></svg>Sign In/Register</a>
                 <a th:if="${currentUser != null}" href="/my/settings" class="account-chip header-signin"><span class="initials" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">P</span><span th:text="${currentUser.firstName}">Pat</span></a>
             </div>
+            <div class="mobile-actions">
+                <button type="button" class="mobile-icon search-toggle" aria-label="Search" aria-controls="mobile-search" aria-expanded="false"><svg><use href="/icons.svg#search"/></svg></button>
+                <a class="mobile-icon" th:href="${currentUser == null ? '/login' : '/my/tickets'}" aria-label="My account"><svg><use href="/icons.svg#user"/></svg></a>
+            </div>
         </div>
+        <form class="mobile-search" id="mobile-search" action="/discover" method="get" hidden>
+            <svg class="icon"><use href="/icons.svg#search"/></svg>
+            <input name="query" placeholder="Search artists, teams, events or venues" aria-label="Search">
+            <button type="submit" class="button button-blue button-small">Search</button>
+        </form>
         <div class="nav-row">
         <div class="wrap">
             <nav class="main-nav">
@@ -108,6 +118,46 @@
             </form>
         </div>
     </header>
+    <div class="drawer-scrim" data-close-drawer hidden></div>
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Menu" hidden>
+        <div class="drawer-head">
+            <a href="/" class="wordmark"><span class="wordmark-mark"><svg><use href="/icons.svg#ticket"/></svg></span><div><span>dumb</span>tickets</div></a>
+            <button type="button" class="mobile-icon" data-close-drawer aria-label="Close menu"><svg><use href="/icons.svg#close"/></svg></button>
+        </div>
+        <div class="drawer-account">
+            <a th:if="${currentUser == null}" href="/login" class="button button-blue button-block">Sign In / Register</a>
+            <div th:if="${currentUser != null}" class="drawer-user"><span class="initials initials-large" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">P</span><div><strong th:text="${currentUser.displayName}">Pat</strong><small th:text="${currentUser.email}"></small></div></div>
+        </div>
+        <details class="drawer-group" th:each="entry : ${megaMenu}" th:with="category=${entry.key}">
+            <summary><svg class="icon"><use th:href="'/icons.svg#' + ${category.slug}"/></svg><span th:text="${category.label}">Concerts</span><svg class="drawer-chevron"><use href="/icons.svg#chevron"/></svg></summary>
+            <div class="drawer-links">
+                <a th:href="@{/category/{slug}(slug=${category.slug})}" class="drawer-all" th:text="'All ' + ${category.label}">All</a>
+                <a th:each="genre : ${entry.value.genres}" th:href="@{/category/{slug}(slug=${category.slug}, genre=${genre})}" th:text="${genre}">Rock</a>
+                <a th:each="artist : ${entry.value.artists}" th:href="@{/artists/{slug}(slug=${artist.slug})}" class="drawer-artist"><span class="avatar"><img th:src="${artist.photo}" alt="" loading="lazy" onerror="this.remove()"></span><span th:text="${artist.name}">Artist</span></a>
+            </div>
+        </details>
+        <details class="drawer-group">
+            <summary><svg class="icon"><use href="/icons.svg#pin"/></svg><span>Cities</span><svg class="drawer-chevron"><use href="/icons.svg#chevron"/></svg></summary>
+            <div class="drawer-links"><a href="/cities" class="drawer-all">All Cities</a><a th:each="city : ${allCities}" th:href="@{/cities/{slug}(slug=${city.slug})}" th:text="${city.name}">Seattle</a></div>
+        </details>
+        <div class="drawer-section">
+            <a href="/my/tickets"><svg class="icon"><use href="/icons.svg#ticket"/></svg>My Tickets</a>
+            <a href="/my/orders"><svg class="icon"><use href="/icons.svg#receipt"/></svg>Order History</a>
+            <a href="/my/transfers"><svg class="icon"><use href="/icons.svg#transfer"/></svg>Transfers</a>
+            <a href="/my/settings"><svg class="icon"><use href="/icons.svg#settings"/></svg>Settings</a>
+        </div>
+        <div class="drawer-section">
+            <a href="/discover"><svg class="icon"><use href="/icons.svg#search"/></svg>All Events</a>
+            <a href="/venues"><svg class="icon"><use href="/icons.svg#seat"/></svg>Venues</a>
+            <a href="/sell"><svg class="icon"><use href="/icons.svg#tag"/></svg>Sell Tickets</a>
+            <a href="/gift-cards"><svg class="icon"><use href="/icons.svg#gift"/></svg>Gift Cards</a>
+            <a href="/help"><svg class="icon"><use href="/icons.svg#help"/></svg>Help</a>
+            <a th:if="${currentUser != null and currentUser.isAdmin}" href="/admin"><svg class="icon"><use href="/icons.svg#settings"/></svg>Box Office</a>
+        </div>
+        <form th:if="${currentUser != null}" method="post" action="/logout" class="drawer-signout"><button type="submit" class="button button-outline button-block">Sign Out</button></form>
+    </nav>
+    <script src="/js/nav.js" defer></script>
+
 </th:block>
 
 <a th:fragment="artistCard(artist)" class="artist-card" th:href="@{/artists/{slug}(slug=${artist.slug})}">
