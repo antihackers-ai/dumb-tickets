@@ -14,8 +14,9 @@
             <p class="muted">New to DumbTickets? <a href="/register" style="color:var(--blue);font-weight:700">Create an account</a></p>
             <div class="notice notice-error" th:if="${error}"><span th:text="${error}"></span></div>
             <input type="hidden" name="next" th:value="${next}">
-            <label class="field">Email address<input name="email" type="email" required th:value="${email}"></label>
+            <label class="field">Email address<input name="email" type="email" placeholder="demo@example.com" required th:value="${email}"></label>
             <label class="field">Password<input name="password" type="password" required></label>
+            <div class="notice notice-info" role="note"><span>Demo site. Don't enter real details.</span></div>
             <button class="button button-blue button-block" type="submit">Sign In</button>
             <div class="demo-accounts">
                 <strong style="color:var(--ink)">Demo accounts</strong><br>

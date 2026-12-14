@@ -14,9 +14,10 @@
             <p class="muted">Already have one? <a href="/login" style="color:var(--blue);font-weight:700">Sign in</a></p>
             <div class="notice notice-error" th:if="${error}"><span th:text="${error}"></span></div>
             <label class="field">Full name<input name="displayName" required></label>
-            <label class="field">Email address<input name="email" type="email" required></label>
+            <label class="field">Email address<input name="email" type="email" placeholder="demo@example.com" required></label>
             <label class="field">Password<input name="password" type="password" required></label>
             <label class="checkbox"><input type="checkbox" checked><span class="muted">Send me presale alerts and event news.</span></label>
+            <div class="notice notice-info" role="note"><span>Demo site. Don't enter real details.</span></div>
             <button class="button button-blue button-block" type="submit">Create Account</button>
         </form>
     </div>
